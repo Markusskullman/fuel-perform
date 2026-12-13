@@ -17,3 +17,21 @@ assert.equal(run("fuelPlan({workout:'Unplanned',minutes:0}).optional"),true);
 assert(run("fuelPlan({workout:'Ski',minutes:90,secondMinutes:60,secondIntensity:'quality'}).target")>run("fuelPlan({workout:'Ski',minutes:90}).target"));
 assert(html.includes("key='fuel-perform-v1'"));
 console.log('Nutrition regression checks passed');
+
+assert.equal(run("parseMeal('1,5 dl havregryn och 100g banan',true)[0].kcal"),194.25);
+assert.equal(run("parseMeal('banan 120g',true)[0].name"),'120 g banan');
+assert.equal(run("parseMeal('100g lätt kvarg',true)[0].p"),10);
+assert.throws(()=>run("parseMeal('150 g ris',true)"));
+assert.throws(()=>run("parseMeal('1 dl kyckling',true)"));
+assert.throws(()=>run(`readEstimate('[{"name":"bad","kcal":-2,"p":1,"c":1,"f":0}]')`));
+assert.equal(run(`readEstimate('[{"name":"ok","kcal":2,"p":1,"c":1,"f":0,"extra":42}]')[0].extra`),undefined);
+const data={foods:[]};
+Object.assign(ctx,{data,render(){},db:{recipes:[{name:'Test',kcal:100,c:10,p:15,f:0}]},
+  $:()=>({value:'07:30'}),num:id=>id==='mealRecipe'?0:2});
+run("schedule(data,{id:'scheduleMeal'})");
+assert.equal(data.foods.length,0);
+assert.equal(data.plans[0].kcal,200);
+run("schedule(data,{dataset:{eat:'0'},hasAttribute:()=>true})");
+assert.equal(data.foods.length,1);
+assert.equal(data.plans.length,0);
+console.log('Meal assistant and schedule checks passed');
