@@ -1,10 +1,11 @@
 """Run from repository root with Python Playwright and Chromium."""
 from playwright.sync_api import sync_playwright
-import shutil
+import os, shutil
 from pathlib import Path
 with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=shutil.which("google-chrome"))
-    p=browser.new_page(viewport={"width":375,"height":812},service_workers='block')
+    webkit=os.getenv("ENGINE")=="webkit"
+    browser=pw.webkit.launch() if webkit else pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+    p=browser.new_page(viewport={"width":375,"height":812},service_workers="block",is_mobile=True,has_touch=True)
     p.set_default_timeout(2500)
     errors=[]
     p.on('pageerror',lambda e: errors.append(str(e)))
